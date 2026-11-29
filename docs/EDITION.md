@@ -1,6 +1,16 @@
 # 社区修复版说明（本仓库）
 
-本仓库是 [yunsjxh/Dzjs-Trainer](https://github.com/yunsjxh/Dzjs-Trainer) 的社区维护分支，在上游 `1.0.5.2`（commit `90ef800`）基础上做了整理与修复。原作者为「快乐的梦鱼」（JiYu Trainer）与「云散皆星河」（Dzjs Trainer），本分支保留原有 MIT 许可与署名。
+本仓库是 [yunsjxh/Dzjs-Trainer](https://github.com/yunsjxh/Dzjs-Trainer) 的社区维护分支。当前基线是上游 **`v1.0.6`**（`feat/edu-compat`，`a860269`），在此之前的历史基于 `1.0.5.2`（`90ef800`）做过一轮整理与修复。原作者为「快乐的梦鱼」（JiYu Trainer）与「云散皆星河」（Dzjs Trainer），本分支保留原有 MIT 许可与署名。
+
+## 版本与发布
+
+| 版本 | 基线 | 产物 |
+| --- | --- | --- |
+| `v1.0.6-dzjsfix2` | 上游 `v1.0.6`（`a860269`） | `bundle-v4.zip`（22 MB）+ sha256 |
+| `v1.0.5.2-dzjsfix1` | 上游 `1.0.5.2`（`90ef800`） | `bundle-fix.zip` |
+
+`v1.0.6-dzjsfix2` 的 Release 说明里列了本版相对上游的差异；三个上游尚未发布的修复（短口令下溢、
+过滤表迭代器、AV 扫描线程超时）也在其中。
 
 ## 相对上游的改动
 
