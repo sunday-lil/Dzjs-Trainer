@@ -4,7 +4,8 @@
 # The main executable already embeds the driver, both hook DLLs, the 64-bit
 # injector helper, the updater and the AV driver, and extracts them next to
 # itself at startup, so nothing else has to travel with it. What it does NOT
-# embed is the Visual C++ runtime, because the projects link with /MD.
+# embed is the Visual C++ runtime, because the projects link with /MT (static),
+# so no redistributable is required at all.
 #
 # Usage:
 #   powershell -File tools\Build-PortableBundle.ps1
@@ -17,6 +18,10 @@ param(
     [string]$OutputDir = '',
     [switch]$Zip,
     [switch]$KeepExisting,
+    # 版本号后缀，例如 dzjsfix2；拼在 FileVersion 后面
+    [string]$Edition = '',
+    # 只有目标工程改回 /MD 时才需要带上 CRT DLL（默认 /MT，不带）
+    [switch]$IncludeCrt,
     # Optional teacher-endpoint GUI (JiYuTeacherGui.exe) to drop next to the exe.
     [string]$TeacherGui = ''
 )
@@ -106,14 +111,17 @@ if (Test-Path -LiteralPath $vswhere) {
 
 $required = @('msvcp140.dll', 'vcruntime140.dll')
 $copied = @()
+if (-not $IncludeCrt) { $runtimeFiles = @() }
 foreach ($dll in ($runtimeFiles | Sort-Object Name -Unique)) {
     if ($dll.Name -notmatch '^(msvcp140|vcruntime140|concrt140)') { continue }
     Copy-Item -LiteralPath $dll.FullName -Destination $OutputDir -Force
     $copied += $dll.Name
 }
-foreach ($name in $required) {
-    if ($copied -notcontains $name) {
-        Write-Warning "Missing runtime DLL: $name (the target machine needs the VC++ 2015-2022 x86 redistributable)"
+if ($IncludeCrt) {
+    foreach ($name in $required) {
+        if ($copied -notcontains $name) {
+            Write-Warning "Missing runtime DLL: $name (the target machine needs the VC++ 2015-2022 x86 redistributable)"
+        }
     }
 }
 
@@ -139,6 +147,7 @@ if (-not (Test-Path -LiteralPath $iniPath)) {
 
 # --- Read me ----------------------------------------------------------------
 $version = (Get-Item -LiteralPath $SourceExe).VersionInfo.FileVersion
+if ($Edition) { $version = "$version-$Edition" }
 $readme = @(
     "Dzjs Trainer $version - 便携版",
     '=================================',
@@ -150,28 +159,32 @@ $readme = @(
     '   兼容层都需要管理员权限。',
     '3. 首次运行会弹免责声明，同意后进入主界面。设置写在本目录的 DzjsTrainer.ini。',
     '',
-    '目录里为什么有这些 dll',
-    '----------------------',
-    'msvcp140.dll / vcruntime140.dll 等是 Visual C++ 运行库。程序用 /MD 编译，',
-    '目标机器没装 VC++ 2015-2022 x86 运行库时必须有它们才能启动。',
-    '官方下载包只放了 exe，这就是"只有本体"的原因。',
-    '',
-    '驱动',
+    '运行库',
     '----',
-    '主程序把驱动、两份 Hook DLL、64 位注入助手、更新器和 AV 驱动都内嵌在 exe 里，',
-    '运行时释放到本目录（隐藏属性）。components\\ 里是同样的文件散件，方便核对、',
-    '手工安装驱动或替换组件；删掉也不影响运行。',
+    '本版工程用 /MT 静态链接，目标机器不需要安装 VC++ 运行库，',
+    '目录里也不会出现 msvcp140.dll / vcruntime140.dll。',
+    '',
+    '驱动与系统',
+    '----',
+    '程序要求 Windows 10 以上。主程序把驱动、两份 Hook DLL、64 位注入助手、',
+    '更新器和 AV 驱动都内嵌在 exe 里，运行时释放到本目录（隐藏属性）。',
+    'components\\ 里是同样的文件散件，方便核对或手工安装驱动；删掉也不影响运行。',
     '',
     'TeacherEndpoint\\JiYuTeacherGui.exe 是第三方教师端模拟器（Python + PyInstaller），',
-    '界面里"网络工具 / 启动教师服务"会调用它；没有它那个按钮会提示未找到。',
+    '界面里“网络工具 / 启动教师服务”会调用它。',
     '',
-    '注意：自行编译出来的驱动没有微软认可的签名，普通系统会拒绝加载，日志里会出现',
-    '驱动加载失败，但窗口化/注入等主要功能仍然可用。要在自己机器上启用驱动，需要',
-    '测试签名（bcdedit /set testsigning on 后重启）或用自己的证书签名。',
+    '驱动是自签证书，普通系统会拒绝加载，日志里会出现驱动加载失败，',
+    '但窗口化/注入/画面替换等主要功能仍然可用。要启用驱动，需要测试签名',
+    '（bcdedit /set testsigning on 后重启，Secure Boot 机器需先在 BIOS 关闭 Secure Boot）。',
     '',
     '不想让程序尝试加载驱动，可以在 DzjsTrainer.ini 里设：',
     '  [JTSettings]',
     '  DisableDriver=TRUE',
+    '',
+    '机房部署',
+    '----',
+    'scripts\\Deploy-Lab.ps1 会复制文件、写 DisableDriver、可选建快捷方式与开测试签名，',
+    '详细步骤见 docs\\LAB-DEPLOY.md。带还原卡的机器请在母盘上设好后再做还原点。',
     '',
     '卸载',
     '----',
@@ -181,6 +194,7 @@ $readme = @(
     '许可',
     '----',
     'MIT。原作者：快乐的梦鱼（JiYu Trainer）；维护：云散皆星河。',
+    '社区版基线：上游 v1.0.6（feat/edu-compat），差异见 docs\\EDITION.md。',
     '请仅在你拥有、管理或获得明确授权的设备上使用。'
 )
 Set-Content -LiteralPath (Join-Path $OutputDir 'README.txt') -Value $readme -Encoding UTF8
