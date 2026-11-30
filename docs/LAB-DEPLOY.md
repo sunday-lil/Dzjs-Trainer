@@ -72,3 +72,26 @@ powershell -ExecutionPolicy Bypass -File scripts\Deploy-Lab.ps1 `
 - 教师端（`TeacherEndpoint\JiYuTeacherGui.exe`）是 Python 控制台程序：主界面会用内置控制台接管它的
   stdin/stdout（日志框 + 命令行 + 发送按钮），因此不再需要单独的窗口；只有私有的 FLTK 版才是原生嵌入。
 - 错误报告不再"提交"到服务器：点确定会把内容存到桌面并打开文件，由使用者自行转交。
+
+## 7. Windows 7 专用包
+
+`scripts/Build-Win7.ps1` 会产出 `dist/bundle-win7`：主程序用 **v143（14.44）** 工具集、`/MT`
+静态链接编译。`dumpbin /imports` 里没有 `CreateFile2`、`GetSystemTimePreciseAsFileTime` 等
+Win8+ 导入，只剩 `InitializeCriticalSectionEx`（Vista 起就有）。包内 `DzjsTrainer.ini` 默认
+`DisableDriver=TRUE`。
+
+前提与限制：
+
+- 需要 **MSVC v143 工具集**。VS2026 的安装器里大部分 v143 子版本标「不受支持」，只有
+  「MSVC v143 - VS 2022 C++ x64/x86 生成工具 (v14.44-17.14)」可以装
+- SDK 用 10.0.28000 的头即可，关键是 `_WIN32_WINNT=0x0601`；SDK 8.1 也可以，但不是必需
+- **驱动在 Win7 上跑不起来**：`ExAllocatePool2` 是 Win10 2004 起才有的，换签名方式也没用
+- 所以 Win7 只有用户态功能：窗口化、注入 Hook、涂黑/替换画面、诊断、日志
+- 32 位 Win7 没有可用驱动（驱动只有 x64），但主程序本身是 32 位，可以正常跑
+
+验证方式（注意：这是导入表层面的验证，没有在真机 Win7 上跑过）：
+
+```powershell
+dumpbin /imports dist\bundle-win7\DzjsTrainer.exe | findstr /i "CreateFile2 GetSystemTimePrecise"
+# 无输出 = 通过
+```
