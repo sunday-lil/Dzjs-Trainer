@@ -2,6 +2,32 @@
 
 All notable changes to Dzjs Trainer are documented in this file.
 
+## [1.0.6-dzjsfix2] - 2026-11-30
+
+社区维护版，基线是上游 `v1.0.6`（`feat/edu-compat`，`a860269`）。
+
+### Added
+
+- `scripts/Build-Win7.ps1`：用 v143（14.44）+ `/MT` 编出可在 Windows 7 运行的主程序，构建后
+  按黑名单检查导入表（`CreateFile2`、`GetSystemTimePreciseAsFileTime`、`SetThreadDescription` 等），
+  不允许静默退回 v145。
+- `scripts/Sync-Upstream.ps1` 与 `docs/UPSTREAM-SYNC.md`：从最新的公开 ref（不一定是 `main`）
+  开工作分支，避免 PR 被判定基线落后。
+- `dist/bundle-win7`：默认 `DisableDriver=TRUE` 的 Win7 包（驱动用了 `ExAllocatePool2`，Win10 2004+）。
+
+### Changed
+
+- `tools/Build-PortableBundle.ps1`：CRT 复制改为可选（`-IncludeCrt`），因为 1.0.5.3 起工程是
+  `/MT` 静态链接；`-Edition` 参数把版本后缀写进包内 README。
+- 包内 `README.txt` 重写：不再声称需要 VC++ 运行库，补上机房部署、Secure Boot、Win7 限制。
+
+### Fixed
+
+- `ReadTopDomanPassword`：`size() <= 6` 时 `size() - 6` 无符号下溢，`substr` 抛异常。
+- `ClearFilterdPid`：`erase(it)` 后循环头再次自增，会跳过元素并越过 `end()`。
+- `StopAvProcessScan`：`INFINITE` 等待可能把退出卡在 `WM_DESTROY`；改为 5 秒超时且超时后不关
+  仍被线程使用的句柄（上游 PR #20 同款改动）。
+
 ## [1.0.6] - 2026-11-21
 
 ### Added

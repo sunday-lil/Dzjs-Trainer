@@ -85,3 +85,16 @@ Issue 和 PR 都欢迎。别把构建产物、证书、私钥、令牌或者带�
 ## 许可证
 
 本项目采用 [MIT License](LICENSE)。使用、修改和分发时请保留原有版权与许可证声明。
+
+## 开发文档
+
+本仓库是社区维护版，除上游文档外还有：
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/EDITION.md](docs/EDITION.md) | 与上游的差异、版本与发布记录 |
+| [docs/LAB-DEPLOY.md](docs/LAB-DEPLOY.md) | 机房部署（无驱动模式、测试签名、还原卡、Win7 包） |
+| [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md) | 怎么和上游对齐、提 PR 前的检查清单 |
+| [docs/SECURITY-NOTES.md](docs/SECURITY-NOTES.md) | 审计确认但尚未修复的问题与优先级 |
+| [docs/BUILD.md](docs/BUILD.md) | 从零构建与 Windows 7 目标构建 |
+| [docs/RELEASE-PIPELINE.md](docs/RELEASE-PIPELINE.md) | 签名、打包、更新通道与 CI 发布流程 |

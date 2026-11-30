@@ -128,3 +128,20 @@ python tools\verify_repo.py --strict
 
 `release.yml` 里的驱动编译走 `scripts/build-driver-wdk.cmd`，不依赖 VS 的 WDK 工具集，所以在只装了
 WDK 的 runner 上也能过。产物未签名——签名仍需在本地用 `scripts/Sign-Drivers.ps1` 完成。
+
+## Windows 7 目标构建
+
+Win7 需要 **v143（14.44）** 工具集和 `_WIN32_WINNT=0x0601`，用 v145 编出来的 CRT 要求 Win10。
+VS2026 的安装器里只有「MSVC v143 - VS 2022 C++ x64/x86 生成工具 (v14.44-17.14)」可选，其余
+v143 子版本标「不受支持」。
+
+```powershell
+powershell -File scripts\Build-Win7.ps1 -TeacherGui <JiYuTeacherGui.exe> -Zip
+```
+
+脚本会：检查 v143 是否存在 → 全链路用 `PlatformToolset=v143` 编译 → 用黑名单检查导入表
+（`CreateFile2`、`GetSystemTimePreciseAsFileTime`、`SetThreadDescription`、`WaitOnAddress` 等）
+→ 打包并写入 `DisableDriver=TRUE`。
+
+注意：这是导入表层面的验证，没有在真机 Win7 上跑过；驱动在 Win7 上不可用
+（`ExAllocatePool2` 是 Win10 2004+）。

@@ -55,7 +55,7 @@ DPI 布局问题；逐条记录见 `CHANGELOG.md` 的 `dzjsfix2` 段。确认存
 
 ## 构建
 
-见 [BUILD.md](BUILD.md)。要点：先编驱动和 Hook（含 x64），再编注入助手与更新器，最后编主程序——`.rc` 会把它们作为资源嵌入。
+见 [BUILD.md](BUILD.md)。Windows 7 目标用 `scripts/Build-Win7.ps1`（v143 + `/MT`，驱动不可用，包内默认 `DisableDriver=TRUE`）。要点：先编驱动和 Hook（含 x64），再编注入助手与更新器，最后编主程序——`.rc` 会把它们作为资源嵌入。
 
 ## 驱动签名与系统要求
 
